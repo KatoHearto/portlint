@@ -1,0 +1,44 @@
+{
+  "name": "portlint",
+  "version": "0.1.0",
+  "description": "Find what breaks on the other operating system, before somebody else finds it for you.",
+  "type": "module",
+  "bin": {
+    "portlint": "bin/portlint.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "demo": "node examples/make_landmines.js && node bin/portlint.js examples/landmines --no-color"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "portability",
+    "cross-platform",
+    "windows",
+    "linter",
+    "crlf",
+    "line-endings",
+    "case-sensitivity"
+  ],
+  "author": "KatoHearto",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KatoHearto/portlint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KatoHearto/portlint/issues"
+  },
+  "homepage": "https://github.com/KatoHearto/portlint#readme"
+}
