@@ -16,7 +16,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node --test",
     "demo": "node examples/make_landmines.js && node bin/portlint.js examples/landmines --no-color"
   },
   "engines": {

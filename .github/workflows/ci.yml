@@ -20,7 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - run: node --test "test/*.test.js"
+      # `node --test` with no argument, deliberately. Passing "test/*.test.js"
+      # makes Node resolve the glob itself, which it only learned to do in 21 —
+      # on Node 18 it fails with "Could not find". Quoting is required on
+      # Windows, where PowerShell does not expand globs for native commands,
+      # so there is no quoting that works everywhere. Auto-discovery does.
+      - run: node --test
 
   self-lint:
     name: portlint must be portable itself
@@ -33,9 +38,9 @@ jobs:
       - run: node bin/portlint.js . --warnings-as-errors
 
   demo-on-linux:
-    # The demo is run on Linux on purpose: it is the only platform that can
-    # store a case collision and a colon in a filename, so it is the only one
-    # where every rule can actually fire.
+    # Run on Linux on purpose: it is the only platform that can store a case
+    # collision and a colon in a filename, so it is the only one where every
+    # rule can actually fire.
     name: every landmine must be caught on Linux
     runs-on: ubuntu-latest
     steps:
@@ -44,28 +49,15 @@ jobs:
         with:
           node-version: 22
       - run: node examples/make_landmines.js
-      - name: The landmine tree must be reported, with every rule
-        run: |
-          node bin/portlint.js examples/landmines --json > findings.json
-          node --input-type=commonjs -e "
-            const found = new Set(
-              require('./findings.json').findings.map((f) => f.rule)
-            );
-            const expected = [
-              'bom', 'crlf-in-script', 'reserved-name', 'trailing-space-or-dot',
-              'case-collision', 'illegal-char', 'absolute-path', 'path-too-long',
-            ];
-            const missing = expected.filter((rule) => !found.has(rule));
-            if (missing.length) {
-              console.error('rules that failed to fire on Linux:', missing);
-              process.exit(1);
-            }
-            console.log('all', expected.length, 'expected rules fired');
-          "
+      - name: Every rule must fire
+        run: node examples/check_all_rules_fire.js
       - name: --fix must leave the unfixable findings behind
         run: |
           set +e
           node bin/portlint.js examples/landmines --fix --no-color
           code=$?
           set -e
-          test "$code" -eq 1 || { echo "expected exit 1 after --fix, got $code"; exit 1; }
+          test "$code" -eq 1 || {
+            echo "expected exit 1 after --fix, got $code"
+            exit 1
+          }
